@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abhinand Kishore — Artist & Researcher</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1a1714;
+      --paper: #f5f0e8;
+      --warm: #c8b89a;
+      --accent: #8b4513;
+      --muted: #7a7067;
+      --border: #d4c9b5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: rgba(245, 240, 232, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 4rem 6rem 6rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .hero-name {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-tagline {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 380px;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+      border-left: 2px solid var(--accent);
+      padding-left: 1.2rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.8rem 1.8rem;
+      text-decoration: none;
+      transition: all 0.25s;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+    }
+
+    .btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
+    }
+
+    .btn-accent:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 6rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* placeholder image area */
+    .hero-image-slot {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: var(--warm);
+      opacity: 0.4;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-image-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+
+    .hero-image-slot img.loaded { opacity: 1; }
+
+    .image-placeholder-text {
+      position: absolute;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-image-caption {
+      margin-top: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      padding: 7rem 6rem;
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      max-width: 120px;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+
+    .about-text h2 {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 2rem;
+    }
+
+    .about-text h2 em { font-style: italic; color: var(--accent); }
+
+    .about-text p {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 1.2rem;
+      line-height: 1.9;
+    }
+
+    .about-details {
+      border-left: 1px solid var(--border);
+      padding-left: 3rem;
+    }
+
+    .detail-item {
+      margin-bottom: 2.5rem;
+    }
+
+    .detail-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--warm);
+      margin-bottom: 0.4rem;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    /* ── WORKS ── */
+    #works { padding: 7rem 0; }
+
+    #works .section-label { padding: 0 6rem; }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .work-item {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .work-item:nth-child(3n) { border-right: none; }
+
+    .work-item:hover { background: rgba(200, 184, 154, 0.15); }
+
+    .work-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--warm);
+      opacity: 0.35;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .work-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.5s, transform 0.4s;
+    }
+
+    .work-image img.loaded { opacity: 1; }
+    .work-item:hover .work-image img { transform: scale(1.03); }
+
+    .work-image-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .work-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--warm);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .work-title {
+      font-size: 1.2rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+      line-height: 1.3;
+    }
+
+    .work-title em { font-style: italic; }
+
+    .work-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ── RESEARCH ── */
+    .research-list { max-width: 780px; }
+
+    .research-item {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 2rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .research-year {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      padding-top: 0.3rem;
+    }
+
+    .research-title {
+      font-size: 1.05rem;
+      font-weight: 400;
+      margin-bottom: 0.3rem;
+      line-height: 1.5;
+    }
+
+    .research-venue {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .research-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+      line-height: 1.7;
+    }
+
+    /* ── CONTACT ── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .contact-text h2 {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-text h2 em { font-style: italic; color: var(--accent); }
+
+    .contact-text p {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.9;
+      margin-bottom: 2rem;
+    }
+
+    .contact-links { display: flex; flex-direction: column; gap: 0.8rem; }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 0.95rem;
+      transition: color 0.2s;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contact-link:hover { color: var(--accent); }
+
+    .contact-link-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      min-width: 60px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 6rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* ── IMAGE UPLOAD OVERLAY (for local preview) ── */
+    .upload-hint {
+      position: absolute;
+      bottom: 0.8rem; right: 0.8rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      background: var(--paper);
+      padding: 0.2rem 0.5rem;
+      opacity: 0.7;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { gap: 1.5rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 5rem 2rem 3rem; border-right: none; border-bottom: 1px solid var(--border); }
+      .hero-right { padding: 3rem 2rem 4rem; }
+      section { padding: 5rem 2rem; }
+      #works .section-label { padding: 0 2rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-details { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 2rem; }
+      .works-grid { grid-template-columns: 1fr 1fr; }
+      .works-grid .work-item:nth-child(3n) { border-right: 1px solid var(--border); }
+      .works-grid .work-item:nth-child(2n) { border-right: none; }
+      .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+    }
+
+    @media (max-width: 540px) {
+      .works-grid { grid-template-columns: 1fr; }
+      .works-grid .work-item { border-right: none !important; }
+      .hero-name { font-size: 2.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-name">Abhinand Kishore</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#works">Works</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <p class="hero-label">Artist · Researcher · Urban Ethnographer</p>
+      <h1 class="hero-name">Abhinand<br><em>Kishore</em></h1>
+      <p class="hero-tagline">
+        Working at the intersection of visual practice, urban ecology, and sensory ethnography — tracing the fragmented lives of amphibious cities and their floating labourers.
+      </p>
+      <div class="hero-cta">
+        <a href="#works" class="btn btn-accent">View Works</a>
+        <a href="#research" class="btn">Research</a>
+        <a href="mailto:abhinandkishore01@gmail.com" class="btn">Get in Touch</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-image-slot">
+        <!-- Replace src with your image path after upload -->
+        <img src="images/hero.jpg" alt="Abhinand Kishore — featured work" onload="this.classList.add('loaded')" />
+        <span class="image-placeholder-text">hero-image.jpg</span>
+      </div>
+      <p class="hero-image-caption">↑ Replace with your featured work image</p>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <p class="section-label">About</p>
+    <div class="about-grid">
+      <div class="about-text">
+        <h2>Artist &amp; researcher<br>in <em>amphibious</em> territory</h2>
+        <p>
+          I am an artist and researcher with a multidisciplinary background spanning political science, urban studies, and visual practice. My work integrates academic rigour, creative expression, and community-oriented inquiry into the socioecologies of cities on ecological edges.
+        </p>
+        <p>
+          My PhD research at MG University (2020–26) developed the concept of <em>archipelagic urbanism</em> through three years of ethnographic fieldwork in Kochi, India — a city shaped by coastlines, islands, canals, wetlands and backwaters. I introduce <em>floating labourers</em> as an ecological-experiential condition: the informal daily-wage workers who sustain urban growth while inhabiting its most precarious edges.
+        </p>
+        <p>
+          Methodologically, I advance visual-sensory ethnography — using drawing as epistemic practice rather than documentation, revealing how accumulation and marginality are inhabited, felt, and contested in everyday urban life.
+        </p>
+        <a href="mailto:abhinandkishore01@gmail.com" class="btn" style="display:inline-block; margin-top:1.5rem;">Request CV</a>
+      </div>
+      <div class="about-details">
+        <div class="detail-item">
+          <p class="detail-label">Based in</p>
+          <p class="detail-value">Kannur, Kerala, India</p>
+        </div>
+        <div class="detail-item">
+          <p class="detail-label">Education</p>
+          <p class="detail-value">PhD, School of International Relations & Politics<br>MG University, Kottayam<br><br>MA International Relations & Political Science<br>Central University of Kerala<br><br>B.Tech, Electronics & Communication<br>College of Engineering, Trivandrum</p>
+        </div>
+        <div class="detail-item">
+          <p class="detail-label">Current</p>
+          <p class="detail-value">Research Assistant, Centre for Urban Studies, MG University<br>Developing MCSA Postdoctoral Fellowship proposal</p>
+        </div>
+        <div class="detail-item">
+          <p class="detail-label">Fellowships</p>
+          <p class="detail-value">Senior Research Fellowship (NET/JRF, Political Science, 2019)<br>Shortlisted, Sustain India Fellowship 2025–26</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKS -->
+  <section id="works">
+    <p class="section-label">Selected Works</p>
+    <div class="works-grid">
+
+      <div class="work-item">
+        <div class="work-image">
+          <img src="images/work1.jpg" alt="Bitter Nectar" onload="this.classList.add('loaded')" />
+          <span class="work-image-placeholder">work1.jpg</span>
+        </div>
+        <p class="work-number">01</p>
+        <h3 class="work-title"><em>Bitter Nectar</em></h3>
+        <p class="work-meta">2026 · Sustain India 3, Bikaner House, New Delhi</p>
+      </div>
+
+      <div class="work-item">
+        <div class="work-image">
+          <img src="images/work2.jpg" alt="Echoes from the spotless soul" onload="this.classList.add('loaded')" />
+          <span class="work-image-placeholder">work2.jpg</span>
+        </div>
+        <p class="work-number">02</p>
+        <h3 class="work-title"><em>Echoes from the Spotless Soul</em></h3>
+        <p class="work-meta">2025 · Lokayata Art Gallery, Hauz Khas Village, New Delhi</p>
+      </div>
+
+      <div class="work-item">
+        <div class="work-image">
+          <img src="images/work3.jpg" alt="Kaladhara Kochi" onload="this.classList.add('loaded')" />
+          <span class="work-image-placeholder">work3.jpg</span>
+        </div>
+        <p class="work-number">03</p>
+        <h3 class="work-title"><em>Kaladhara Kochi</em></h3>
+        <p class="work-meta">2025 · Central Park, Panampilly Nagar, Kochi</p>
+      </div>
+
+      <div class="work-item">
+        <div class="work-image">
+          <img src="images/work4.jpg" alt="Flow of water visual essay" onload="this.classList.add('loaded')" />
+          <span class="work-image-placeholder">work4.jpg</span>
+        </div>
+        <p class="work-number">04</p>
+        <h3 class="work-title">Flow of Water &amp; <em>Socio-ecology of Kochi</em></h3>
+        <p class="work-meta">2024 · Visual Essay · CHRIST University, Bangalore</p>
+      </div>
+
+      <div class="work-item">
+        <div class="work-image">
+          <img src="images/work5.jpg" alt="Brushstrokes Body in Sexuality" onload="this.classList.add('loaded')" />
+          <span class="work-image-placeholder">work5.jpg</span>
+        </div>
+        <p class="work-number">05</p>
+        <h3 class="work-title"><em>Brushstrokes:</em> Body in Sexuality</h3>
+        <p class="work-meta">2023 · Plainspeak / TARSHI · Online Publication</p>
+      </div>
+
+      <div class="work-item">
+        <div class="work-image">
+          <img src="images/work6.jpg" alt="If Trees Could Talk Biennale" onload="this.classList.add('loaded')" />
+          <span class="work-image-placeholder">work6.jpg</span>
+        </div>
+        <p class="work-number">06</p>
+        <h3 class="work-title"><em>If Trees Could Talk</em></h3>
+        <p class="work-meta">2026 · International Art Biennale · CANVAS, Philippines</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="research">
+    <p class="section-label">Research & Writing</p>
+    <div class="research-list">
+
+      <div class="research-item">
+        <span class="research-year">2026</span>
+        <div>
+          <h3 class="research-title">Featured Artist — Body Story, Issue 02</h3>
+          <p class="research-venue">Art In Reply Magazine · International Print & Digital</p>
+        </div>
+      </div>
+
+      <div class="research-item">
+        <span class="research-year">2025</span>
+        <div>
+          <h3 class="research-title">Archipelago of Margins: Caste, Class, Climate Change and the Urbanisation of Kochi</h3>
+          <p class="research-venue">Fourteen Magazine · Caste and Climate Justice, Issue No. 2</p>
+        </div>
+      </div>
+
+      <div class="research-item">
+        <span class="research-year">2025</span>
+        <div>
+          <h3 class="research-title">Local Context and Multi-disciplinarity to Address Smart City Challenges in a Hackathon</h3>
+          <p class="research-venue">IFAC-PapersOnLine, 59(27), 19–24</p>
+          <p class="research-desc">Contributed conceptual framing, local case study (Kochi), and reference of PhD thesis draft.</p>
+        </div>
+      </div>
+
+      <div class="research-item">
+        <span class="research-year">Forthcoming</span>
+        <div>
+          <h3 class="research-title">Social, Spatial & Sensory Marginality: A Critique of Socioecology of Kochi</h3>
+          <p class="research-venue">Indian Journal of Politics & International Relations · Vol. 18, No. 1</p>
+        </div>
+      </div>
+
+      <div class="research-item">
+        <span class="research-year">2023</span>
+        <div>
+          <h3 class="research-title">Brushstrokes: Body in Sexuality</h3>
+          <p class="research-venue">Plainspeak / TARSHI · tarshi.net</p>
+        </div>
+      </div>
+
+      <div class="research-item">
+        <span class="research-year">2021</span>
+        <div>
+          <h3 class="research-title">Review: Ants Among Elephants by Sujatha Gidla</h3>
+          <p class="research-venue">Studies in Humanities & Social Science · Vol. 25, No. 2, pp. 202–208</p>
+        </div>
+      </div>
+
+      <div class="research-item">
+        <span class="research-year">2020</span>
+        <div>
+          <h3 class="research-title">Body in Digital: Rethinking Data, Human Labour and Power Networks</h3>
+          <p class="research-venue">International Journal of Media Studies · Vol. I, Issue No. 2</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <p class="section-label">Contact</p>
+    <div class="contact-grid">
+      <div class="contact-text">
+        <h2>Let's think<br><em>together</em></h2>
+        <p>
+          I am currently developing a Marie Curie Postdoctoral Fellowship proposal and am open to conversations with potential supervisors, collaborators, and institutions working at the intersection of urban ecology, climate justice, and visual practice.
+        </p>
+        <p>
+          I am also available for exhibitions, residencies, and collaborative research projects.
+        </p>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:abhinandkishore01@gmail.com" class="contact-link">
+          <span class="contact-link-label">Email</span>
+          abhinandkishore01@gmail.com
+        </a>
+        <a href="tel:+918129326672" class="contact-link">
+          <span class="contact-link-label">Phone</span>
+          +91 812 932 6672
+        </a>
+        <a href="#" class="contact-link">
+          <span class="contact-link-label">Location</span>
+          Kannur, Kerala, India
+        </a>
+        <a href="#" class="contact-link" id="portfolio-link">
+          <span class="contact-link-label">Portfolio</span>
+          [Add your portfolio/website URL]
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Abhinand Kishore</p>
+    <p>Artist · Researcher · Urban Ethnographer · Kannur, Kerala, India</p>
+  </footer>
+
+  <script>
+    // Intersection Observer for section reveal
+    const sections = document.querySelectorAll('section');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08 });
+    sections.forEach(s => observer.observe(s));
+
+    // Hide placeholder text when image loads
+    document.querySelectorAll('.work-image img, .hero-image-slot img').forEach(img => {
+      img.addEventListener('load', () => {
+        const placeholder = img.nextElementSibling;
+        if (placeholder) placeholder.style.display = 'none';
+        const slot = img.closest('.hero-image-slot, .work-image');
+        if (slot) slot.style.opacity = '1';
+      });
+    });
+  </script>
+
+</body>
+</html>
